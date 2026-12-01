@@ -165,7 +165,9 @@
 <!-- /SEO-STATIC -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap">
+<!-- Fonts load without blocking the first paint (display=swap already set); the intro loader covers the swap on first visit. -->
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..600&family=DM+Mono:wght@400;500&family=Hanken+Grotesk:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap"></noscript>
 <style>
 /* Layout concept: "Terms of engagement" — the site is set like a beautifully typeset agreement.
    Each section is a numbered clause (§), the hero photo melts into a stone backdrop sampled from the studio shoot,
@@ -1274,24 +1276,27 @@ function initEngine() {
     en.target.querySelectorAll("[data-count]").forEach(countUp);
     if (en.target.matches("[data-count]")) countUp(en.target);
   }), { rootMargin: "0px 0px -10% 0px", threshold: .12 });
+  /* batched: all DOM changes (split), then all measurements, then all class changes,
+     so the browser lays the page out once instead of once per element */
   const seen = new Set();
-  targets.forEach(el => {
-    if (seen.has(el)) return; seen.add(el);
-    if (el.closest("[data-off]")) return;
-    if (el.matches(".sec h2, .ftr .big")) split(el);
-    if (el.getBoundingClientRect().top < vh * .92) return;
+  const live = [...targets].filter(el => { if (seen.has(el)) return false; seen.add(el); return !el.closest("[data-off]"); });
+  live.forEach(el => { if (el.matches(".sec h2, .ftr .big")) split(el); });
+  const below = live.filter(el => el.getBoundingClientRect().top >= vh * .92);
+  below.forEach(el => {
     const sibs = el.parentElement ? [...el.parentElement.children].filter(c => c.matches(el.tagName)) : [];
     el.style.setProperty("--d", (Math.max(0, sibs.indexOf(el)) % 6) * 90 + "ms");
     el.classList.add("await", "reveal-t");
     io.observe(el);
   });
 
-  /* count-ups */
-  document.querySelectorAll(".ledger dt, .figs b").forEach(el => {
+  /* count-ups (measured before any change, for the same reason) */
+  const counters = [...document.querySelectorAll(".ledger dt, .figs b")].map(el => {
     const m = el.textContent.trim().match(/^(\d+(?:\.\d+)?)(M?)$/);
-    if (!m || /^(19|20)\d\d$/.test(m[1])) return;
+    return m && !/^(19|20)\d\d$/.test(m[1]) ? { el, m, low: el.getBoundingClientRect().top > vh * .92 } : null;
+  }).filter(Boolean);
+  counters.forEach(({ el, m, low }) => {
     el.dataset.count = m[1]; el.dataset.suffix = m[2]; el.dataset.dec = (m[1].split(".")[1] || "").length;
-    if (el.getBoundingClientRect().top > vh * .92) el.textContent = (0).toFixed(el.dataset.dec) + m[2];
+    if (low) el.textContent = (0).toFixed(el.dataset.dec) + m[2];
   });
   function countUp(el) {
     if (el.dataset.done) return; el.dataset.done = 1;
@@ -1332,8 +1337,18 @@ function initEngine() {
     let guard = 0;
     while (tr.scrollWidth < innerWidth * 2.2 && guard++ < 20) tr.innerHTML += base;
     tr.innerHTML += tr.innerHTML;
-    return { m, tr, x: 0, speed: +m.dataset.speed, half: () => tr.scrollWidth / 2 };
+    return { m, tr, x: 0, speed: +m.dataset.speed, w: tr.scrollWidth / 2 };
   }).filter(Boolean);
+  /* the track's width only changes on resize (transforms don't affect it), so measure it then, not every frame */
+  addEventListener("resize", () => marquees.forEach(q => q.w = q.tr.scrollWidth / 2));
+
+  /* write a style only when its value changes: an unchanged write still makes the browser redo style work */
+  const last = new WeakMap();
+  const put = (el, prop, val) => {
+    let o = last.get(el); if (!o) last.set(el, o = {});
+    const v = String(val); if (o[prop] === v) return;
+    o[prop] = v; el.style[prop] = v;
+  };
 
   /* pinned horizontal timeline */
   const story = document.getElementById("story"), pin = document.getElementById("storyPin"), rail = document.getElementById("rail"), meter = document.getElementById("storyMeter");
@@ -1343,7 +1358,7 @@ function initEngine() {
       story.classList.add("pinned");
       railMax = Math.max(0, rail.scrollWidth - rail.parentElement.clientWidth + 40);
       pin.style.height = innerHeight + railMax + "px";
-    } else { story.classList.remove("pinned"); pin.style.height = ""; rail.style.transform = ""; }
+    } else { story.classList.remove("pinned"); pin.style.height = ""; put(rail, "transform", ""); }
   };
   layoutStory(); addEventListener("resize", layoutStory);
 
@@ -1385,55 +1400,62 @@ function initEngine() {
   const gCols = [...document.querySelectorAll(".g-col")];
   let lastY = scrollY, vel = 0;
   const loop = t => {
+    /* 1. read everything (one layout at most, and none when nothing moved) */
     const y = scrollY, dy = y - lastY; lastY = y;
+    const ih = innerHeight, hH = hero.offsetHeight, max = D.scrollHeight - ih, isDesk = desk();
+    const mqRects = marquees.map(q => q.m.getBoundingClientRect());
+    const pinned = story.classList.contains("pinned");
+    const pinTop = pinned ? pin.getBoundingClientRect().top : 0, pinRange = pinned ? pin.offsetHeight - ih : 0;
+    const gRects = isDesk ? gCols.map(c => c.parentElement.getBoundingClientRect()) : [];
+    const pRects = parallaxImgs.map(img => img.parentElement.getBoundingClientRect());
+
+    /* 2. then write */
     vel = lerp(vel, dy, .12);
     mx = lerp(mx, tmx, .06); my = lerp(my, tmy, .06);
-    const hH = hero.offsetHeight, hp = clamp(y / hH, 0, 1);
+    const hp = clamp(y / hH, 0, 1);
 
     if (y < hH * 1.1) {
       const m = fine ? 1 : 0;
-      heroImg.style.transform = `translate3d(${mx * -14 * m}px,${y * .14 + my * -10 * m}px,0) scale(${1 + hp * .1})`;
-      blur.style.transform = `translate3d(${mx * 30 * m}px,${y * .38 + my * 18 * m}px,0) scale(1.05)`;
-      copy.style.transform = `translate3d(${mx * -8 * m}px,${-y * .22}px,0)`;
-      copy.style.filter = hp > .02 ? `blur(${hp * 10}px)` : "";
-      copy.style.opacity = 1 - hp * 1.1;
-      lines.forEach((l, i) => l.style.transform = `translate3d(${(i ? 1 : -1) * y * .09}px,0,0)`);
-      front$.style.transform = `translate3d(0,${-y * .3}px,0)`;
+      put(heroImg, "transform", `translate3d(${mx * -14 * m}px,${y * .14 + my * -10 * m}px,0) scale(${1 + hp * .1})`);
+      put(blur, "transform", `translate3d(${mx * 30 * m}px,${y * .38 + my * 18 * m}px,0) scale(1.05)`);
+      put(copy, "transform", `translate3d(${mx * -8 * m}px,${-y * .22}px,0)`);
+      put(copy, "filter", hp > .02 ? `blur(${hp * 10}px)` : "");
+      put(copy, "opacity", 1 - hp * 1.1);
+      lines.forEach((l, i) => put(l, "transform", `translate3d(${(i ? 1 : -1) * y * .09}px,0,0)`));
+      put(front$, "transform", `translate3d(0,${-y * .3}px,0)`);
       back(t, mx * m, my * m, y);
       front(t, mx * m, my * m, y);
     }
 
-    const max = D.scrollHeight - innerHeight;
-    prog.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
+    put(prog, "transform", `scaleX(${max > 0 ? y / max : 0})`);
 
-    marquees.forEach(q => {
-      const r = q.m.getBoundingClientRect(); if (r.bottom < -50 || r.top > innerHeight + 50) return;
+    marquees.forEach((q, i) => {
+      const r = mqRects[i]; if (r.bottom < -50 || r.top > ih + 50) return;
       q.x -= (q.speed + Math.sign(q.speed || 1) * clamp(Math.abs(vel) * .06, 0, 6)) * (vel < -1 ? -1 : 1);
-      const h = q.half(); if (q.x < -h) q.x += h; if (q.x > 0) q.x -= h;
-      q.tr.style.transform = `translate3d(${q.x}px,0,0) skewX(${clamp(-vel * .15, -8, 8)}deg)`;
+      const h = q.w; if (q.x < -h) q.x += h; if (q.x > 0) q.x -= h;
+      put(q.tr, "transform", `translate3d(${q.x}px,0,0) skewX(${clamp(-vel * .15, -8, 8)}deg)`);
     });
 
-    if (story.classList.contains("pinned")) {
-      const r = pin.getBoundingClientRect(), range = pin.offsetHeight - innerHeight;
-      const p = clamp(-r.top / (range || 1), 0, 1);
-      rail.style.transform = `translate3d(${-p * railMax}px,0,0)`;
-      meter.style.transform = `scaleX(${p})`;
+    if (pinned) {
+      const p = clamp(-pinTop / (pinRange || 1), 0, 1);
+      put(rail, "transform", `translate3d(${-p * railMax}px,0,0)`);
+      put(meter, "transform", `scaleX(${p})`);
     }
 
-    if (desk()) gCols.forEach(c => {
-      const r = c.parentElement.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
-      const p = (r.top + r.height / 2 - innerHeight / 2);
-      c.style.transform = `translate3d(0,${p * +c.dataset.speed * 2}px,0)`;
+    if (isDesk) gCols.forEach((c, i) => {
+      const r = gRects[i]; if (r.bottom < -200 || r.top > ih + 200) return;
+      const p = (r.top + r.height / 2 - ih / 2);
+      put(c, "transform", `translate3d(0,${p * +c.dataset.speed * 2}px,0)`);
     });
-    parallaxImgs.forEach(img => {
-      const r = img.parentElement.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-      const c = (r.top + r.height / 2 - innerHeight / 2) / innerHeight;
-      img.style.transform = `translate3d(0,${c * -9}%,0) scale(1.18)`;
+    parallaxImgs.forEach((img, i) => {
+      const r = pRects[i]; if (r.bottom < 0 || r.top > ih) return;
+      const c = (r.top + r.height / 2 - ih / 2) / ih;
+      put(img, "transform", `translate3d(0,${c * -9}%,0) scale(1.18)`);
     });
 
     if (fine) {
       rx = lerp(rx, cx, .2); ry = lerp(ry, cy, .2);
-      cur.style.transform = `translate3d(${rx}px,${ry}px,0)`; dot.style.transform = `translate3d(${cx}px,${cy}px,0)`;
+      put(cur, "transform", `translate3d(${rx}px,${ry}px,0)`); put(dot, "transform", `translate3d(${cx}px,${cy}px,0)`);
       if (peekEl && peekEl._tick) peekEl._tick();
     }
     requestAnimationFrame(loop);
