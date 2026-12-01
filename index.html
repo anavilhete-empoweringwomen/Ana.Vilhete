@@ -163,7 +163,8 @@
       "address": { "@type": "PostalAddress", "streetAddress": "124-128 City Road", "addressLocality": "London", "postalCode": "EC1V 2NX", "addressCountry": "GB" },
       "knowsAbout": ["Immigration law", "Employment law", "Commercial law", "Charity law"],
       "identifier": { "@type": "PropertyValue", "propertyID": "SRA number", "value": "8008980" }
-    }
+    },
+    {"@type": "FAQPage", "@id": "https://anavilhete.com/#faq", "url": "https://anavilhete.com/", "isPartOf": {"@id": "https://anavilhete.com/#website"}, "about": {"@id": "https://anavilhete.com/#ana"}, "mainEntity": [{"@type": "Question", "name": "Who is Ana Vilhete?", "acceptedAnswer": {"@type": "Answer", "text": "Ana Vilhete is a London-based solicitor and entrepreneur, born in Luanda, Angola. She is the founder and CEO of Alium Consultancy, a tech, data and health staffing business founded in 2019, and co-founder of the law firm Themis Crown Advocates. She is also a speaker, mentor, school governor and a contributor on ITV's Good Morning Britain."}}, {"@type": "Question", "name": "What companies has Ana Vilhete founded?", "acceptedAnswer": {"@type": "Answer", "text": "Ana Vilhete founded Alium Consultancy in 2019, a staffing business placing talent in technology, data and healthcare roles, and co-founded Themis Crown Advocates, a London law firm launched in 2024 and authorised by the SRA in 2026 that practises immigration, employment, commercial and charity law."}}, {"@type": "Question", "name": "Is Ana Vilhete a lawyer?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Ana Vilhete is a solicitor of England and Wales, admitted in 2025 (SRA number 7025707). She studied Law and Criminology (LLB) at London South Bank University and completed the Legal Practice Course at BPP Law School. She began her recruitment career in 2015 as head of legal at a recruitment business."}}, {"@type": "Question", "name": "Where is Ana Vilhete from?", "acceptedAnswer": {"@type": "Answer", "text": "Ana Vilhete was born in Luanda, Angola, during the Angolan civil war. Her family moved to Lisbon, Portugal, when she was a young child, and she moved to London at 16. She speaks English and Portuguese."}}, {"@type": "Question", "name": "How can I book Ana Vilhete as a speaker?", "acceptedAnswer": {"@type": "Answer", "text": "Ana speaks on entrepreneurship, resilience, Black women in business, building a company as a migrant, law and recruitment. She has spoken at Warwick, Birkbeck, Portsmouth and Goldsmiths, universities in Portugal and the USA, KPMG and BBC Radio London. Send speaking enquiries to enquiries@anavilhete.com."}}]}
   ]
 }
 </script>
@@ -698,6 +699,26 @@ dialog.lightbox::backdrop{background:rgba(14,12,10,.9)}
 .ed-link:hover,.ed-link:focus-visible{opacity:1}
 @media(max-width:899px){.ed-link{margin:12px 0 0}}
 .pv-pill{position:fixed;z-index:120;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--paper);font:500 13px var(--f-body);padding:10px 16px;border-radius:999px;box-shadow:0 10px 30px -10px rgba(0,0,0,.4)}
+
+/* FAQ: static section, not managed by the /admin/ editor (questions must match the FAQPage schema in the head).
+   Brand: raspberry accent (--rasp-text adapts to dark mode) and the site's numbered-clause style. */
+.faq-list{border-top:1px solid var(--ink);max-width:980px;min-width:0;counter-reset:faq}
+.faq-list details{border-bottom:1px solid var(--line);position:relative}
+.faq-list details::before{content:"";position:absolute;left:0;top:-1px;width:0;height:2px;background:var(--rasp);transition:width .6s var(--ease)}
+.faq-list details[open]::before,.faq-list details:hover::before{width:64px}
+.faq-list summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:baseline;gap:0 20px;padding-block:24px;font-family:var(--f-display);font-weight:400;font-size:clamp(22px,2.2vw,30px);line-height:1.2;transition:color .3s}
+.faq-list summary::-webkit-details-marker{display:none}
+.faq-list summary .qn{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;color:var(--rasp-text)}
+.faq-list summary::after{content:"+";font-family:var(--f-mono);font-size:20px;line-height:1;color:var(--rasp-text);transition:transform .4s var(--ease)}
+.faq-list details[open] summary::after{transform:rotate(45deg)}
+.faq-list details[open] summary,.faq-list summary:hover{color:var(--rasp-text)}
+.faq-list details[open] summary em,.faq-list summary:hover em{color:inherit}
+.faq-list summary:focus-visible{outline:2px solid var(--rasp);outline-offset:4px}
+.faq-list p{margin:0 0 28px 84px;max-width:64ch;color:var(--muted);font-size:clamp(16px,1.3vw,17.5px);line-height:1.65}
+@media (max-width:640px){
+  .faq-list summary{grid-template-columns:44px minmax(0,1fr) auto;gap:0 12px}
+  .faq-list p{margin-left:56px}
+}
 </style>
 <script>(function(){var d=document.documentElement,pv=/[?&]preview=frame/.test(location.search),rm=matchMedia("(prefers-reduced-motion: reduce)").matches,seen=false;try{seen=sessionStorage.getItem("av-intro")==="1"}catch(e){}d.classList.add("js");if(pv)d.classList.add("pvf");if(rm||seen||pv){d.classList.add("no-intro")}else{d.classList.add("intro");setTimeout(function(){d.classList.remove("intro")},4200)}})();</script>
 </head>
@@ -892,6 +913,23 @@ dialog.lightbox::backdrop{background:rgba(14,12,10,.9)}
       <ul class="give-list" id="giveList"></ul>
     </div>
     <figure class="rv img-reveal" id="givePhoto"></figure>
+  </div>
+</section>
+
+<!-- FAQ (static: not managed by the editor; keep in sync with the FAQPage schema in the head) -->
+<section class="sec" id="faq" aria-labelledby="faq-h" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="clause"><b>✦</b> <span>Questions</span></p>
+      <h2 id="faq-h">Questions, <em>answered.</em></h2>
+    </div>
+    <div class="faq-list">
+      <details class="rv" open><summary><span class="qn" aria-hidden="true">Q.01</span>Who is Ana Vilhete?</summary><p>Ana Vilhete is a London-based solicitor and entrepreneur, born in Luanda, Angola. She is the founder and CEO of Alium Consultancy, a tech, data and health staffing business founded in 2019, and co-founder of the law firm Themis Crown Advocates. She is also a speaker, mentor, school governor and a contributor on ITV's Good Morning Britain.</p></details>
+      <details class="rv"><summary><span class="qn" aria-hidden="true">Q.02</span>What companies has Ana Vilhete founded?</summary><p>Ana Vilhete founded Alium Consultancy in 2019, a staffing business placing talent in technology, data and healthcare roles, and co-founded Themis Crown Advocates, a London law firm launched in 2024 and authorised by the SRA in 2026 that practises immigration, employment, commercial and charity law.</p></details>
+      <details class="rv"><summary><span class="qn" aria-hidden="true">Q.03</span>Is Ana Vilhete a lawyer?</summary><p>Yes. Ana Vilhete is a solicitor of England and Wales, admitted in 2025 (SRA number 7025707). She studied Law and Criminology (LLB) at London South Bank University and completed the Legal Practice Course at BPP Law School. She began her recruitment career in 2015 as head of legal at a recruitment business.</p></details>
+      <details class="rv"><summary><span class="qn" aria-hidden="true">Q.04</span>Where is Ana Vilhete from?</summary><p>Ana Vilhete was born in Luanda, Angola, during the Angolan civil war. Her family moved to Lisbon, Portugal, when she was a young child, and she moved to London at 16. She speaks English and Portuguese.</p></details>
+      <details class="rv"><summary><span class="qn" aria-hidden="true">Q.05</span>How can I book Ana Vilhete as a speaker?</summary><p>Ana speaks on entrepreneurship, resilience, Black women in business, building a company as a migrant, law and recruitment. She has spoken at Warwick, Birkbeck, Portsmouth and Goldsmiths, universities in Portugal and the USA, KPMG and BBC Radio London. Send speaking enquiries to enquiries@anavilhete.com.</p></details>
+    </div>
   </div>
 </section>
 
