@@ -2,8 +2,8 @@
   "site": {
     "name": "Ana Vilhete",
     "initials": "AV",
-    "title": "Ana Vilhete — Solicitor, Founder of Alium Consultancy & Co-founder of Themis Crown Advocates",
-    "description": "Ana Vilhete is an Angolan-born, London-based solicitor and entrepreneur: founder and CEO of Alium Consultancy (tech, data and health staffing), co-founder of Themis Crown Advocates, speaker, mentor and ITV Good Morning Britain contributor.",
+    "title": "Ana Vilhete — Solicitor and Founder of Alium Consultancy",
+    "description": "Ana Vilhete is a London-based solicitor and entrepreneur, founder and CEO of Alium Consultancy and co-founder of Themis Crown Advocates.",
     "url": "https://anavilhete.com/",
     "locations": "London · Amsterdam · Delaware"
   },
@@ -82,7 +82,7 @@
     "firstName": "Ana",
     "lastName": "Vilhete",
     "quote": "My aim is to empower growth.",
-    "intro": "Qualified solicitor in England and Wales. Founder and CEO of Alium Consultancy, a tech, data and health staffing business. Partner at Themis Crown Advocates.",
+    "intro": "Qualified solicitor in England and Wales. Founder and CEO of Alium Consultancy, a tech, data and health staffing business. Co-founder of Themis Crown Advocates.",
     "primaryCta": "Work with Ana",
     "secondaryCta": "See the press",
     "photo": "hero",
@@ -99,11 +99,11 @@
     "show": true,
     "label": "The parties",
     "heading": "Trained in law. *Built in business.*",
-    "lede": "I qualified as a solicitor in England and Wales after studying Law and Criminology, completing the LPC and working in legal practice.",
-    "body": "In 2015 I moved into tech recruitment as head of legal at a recruitment business. In 2018 I joined a new organisation to broaden my experience, and in 2020 I founded Alium Consultancy. Alongside the business I mentor students, serve as a school governor and speak at universities in England, Portugal and the USA.",
+    "lede": "I studied Law and Criminology, completed the LPC and worked in legal practice, and in 2025 I was admitted as a solicitor in England and Wales.",
+    "body": "In 2015 I moved into tech recruitment as head of legal at a recruitment business. In 2018 I joined a new organisation to broaden my experience, and in 2019 I founded Alium Consultancy. Alongside the business I mentor students, serve as a school governor and speak at universities in England, Portugal and the USA.",
     "facts": [
       {
-        "value": "2020",
+        "value": "2019",
         "label": "Founded Alium Consultancy"
       },
       {
@@ -111,7 +111,7 @@
         "label": "Offices: London, Amsterdam, Delaware"
       },
       {
-        "value": "10.4M",
+        "value": "£10.4M",
         "label": "Revenue in Alium’s first year"
       },
       {
@@ -136,7 +136,7 @@
       },
       {
         "title": "*Advise*",
-        "role": "Solicitor · Partner, Themis Crown Advocates",
+        "role": "Solicitor · Co-founder, Themis Crown Advocates",
         "text": "A qualified solicitor in England and Wales and co-founder of a law firm practising immigration, employment, commercial and charity law.",
         "photo": "lean"
       },
@@ -163,16 +163,16 @@
         "name": "Alium *Consultancy*",
         "look": "dark",
         "role": "Founder & CEO",
-        "since": "Since 2020",
+        "since": "Since 2019",
         "text": "A tech, data and health staffing business with offices in London, Amsterdam and Delaware, built so its people can work remotely across the globe.",
         "photo": "arms",
         "figures": [
           {
-            "value": "1.3M",
+            "value": "£1.3M",
             "label": "revenue within six months"
           },
           {
-            "value": "10.4M",
+            "value": "£10.4M",
             "label": "revenue in the first year"
           },
           {
@@ -181,7 +181,7 @@
           }
         ],
         "tags": [],
-        "caseIntro": "After five years in recruitment, starting as head of legal in 2015, Ana founded her own staffing business in 2020.",
+        "caseIntro": "After four years in recruitment, starting as head of legal in 2015, Ana founded her own staffing business in 2019.",
         "caseFacts": [
           {
             "label": "Role",
@@ -189,7 +189,7 @@
           },
           {
             "label": "Founded",
-            "value": "2020"
+            "value": "2019"
           },
           {
             "label": "Focus",
@@ -205,15 +205,15 @@
           },
           {
             "label": "Outcome",
-            "value": "1.3M in revenue within six months and 10.4M within the first year"
+            "value": "£1.3M in revenue within six months and £10.4M within the first year"
           }
         ]
       },
       {
         "name": "Themis Crown *Advocates*",
         "look": "nude",
-        "role": "Co-founder & Partner",
-        "since": "Launched April 2024",
+        "role": "Co-founder",
+        "since": "Launched 2024",
         "text": "A law firm co-founded by Ana, practising in four areas.",
         "photo": "chair",
         "figures": [],
@@ -223,15 +223,15 @@
           "Commercial",
           "Charity"
         ],
-        "caseIntro": "A law firm that brings Ana back to her first profession, launched officially in April 2024.",
+        "caseIntro": "A law firm that brings Ana back to her first profession, launched in 2024 and authorised by the SRA in 2026.",
         "caseFacts": [
           {
             "label": "Role",
-            "value": "Co-founder and law firm partner"
+            "value": "Co-founder"
           },
           {
             "label": "Launched",
-            "value": "April 2024"
+            "value": "2024 (SRA-authorised 2026)"
           },
           {
             "label": "Practice areas",
@@ -239,7 +239,7 @@
           },
           {
             "label": "Qualification",
-            "value": "Solicitor of England and Wales"
+            "value": "Solicitor of England and Wales (SRA number 7025707)"
           }
         ]
       }
@@ -385,13 +385,13 @@
         "year": "2008",
         "to": "2011",
         "title": "Law & Criminology",
-        "text": "Undergraduate degree in Law (LLB) and Criminology."
+        "text": "LLB in Law and Criminology at London South Bank University."
       },
       {
         "year": "2012",
         "to": "2014",
         "title": "LPC and legal practice",
-        "text": "Legal Practice Course, then practice. Qualified as a solicitor in England and Wales."
+        "text": "Legal Practice Course, then legal practice."
       },
       {
         "year": "2015",
@@ -406,10 +406,10 @@
         "text": "Joined a new organisation to broaden skills and leadership experience."
       },
       {
-        "year": "2020",
+        "year": "2019",
         "to": "",
         "title": "Founded Alium Consultancy",
-        "text": "Tech, data and health staffing. 1.3M in revenue within six months, 10.4M in year one."
+        "text": "Tech, data and health staffing. £1.3M in revenue within six months, £10.4M in year one."
       },
       {
         "year": "2022",
@@ -421,13 +421,19 @@
         "year": "2024",
         "to": "",
         "title": "Themis Crown Advocates",
-        "text": "Co-founded the law firm, launched officially in April."
+        "text": "Co-founded the law firm: launched in 2024, authorised by the SRA in 2026."
+      },
+      {
+        "year": "2025",
+        "to": "",
+        "title": "Admitted as a solicitor",
+        "text": "Admitted to the roll of solicitors of England and Wales (SRA number 7025707)."
       }
     ],
     "nowTitle": "Currently",
     "now": [
       "Leading Alium Consultancy",
-      "Partner at Themis Crown Advocates",
+      "Co-founder of Themis Crown Advocates",
       "Mentoring at University of Birmingham",
       "School governor"
     ]
