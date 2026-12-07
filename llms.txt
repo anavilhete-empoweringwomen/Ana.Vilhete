@@ -27,6 +27,7 @@ Official website: https://anavilhete.com/ — this is the authoritative source f
 - [Why do I still feel stuck when everything looks successful?](https://anavilhete.com/notes/successful-but-stuck/)
 - [How I went from Luanda to running a law firm and a recruitment business](https://anavilhete.com/notes/from-luanda-to-london/)
 - [How can employers hire more diverse tech and healthcare talent?](https://anavilhete.com/notes/hiring-diverse-tech-and-healthcare-talent/)
+- [Privacy and cookie notice](https://anavilhete.com/privacy/): what the site collects and your rights
 
 ## Profiles
 - [Wikipedia](https://en.wikipedia.org/wiki/Ana_Vilhete)
