@@ -2,6 +2,8 @@
 # Builds a copy of the repo, prerenders the home page so its text is in the HTML for
 # crawlers that don't run JavaScript, and publishes that copy. The source index.html is not
 # changed, so the /admin/ editor keeps working as before (each editor publish triggers this).
+# Notes (/notes/) are built from notes.json, which the editor's Articles screen edits; drafts are
+# never built and notes.json itself is removed from the published copy.
 #
 # Requires: repo Settings -> Pages -> Build and deployment -> Source = "GitHub Actions".
 name: Deploy site
@@ -37,6 +39,11 @@ jobs:
           git ls-files -z | grep -zv -e '^\.github/' -e '^\.gitignore$' | xargs -0 cp --parents -t _site
           # Private working files must never be published.
           for p in CLAUDE.md handoff .claude; do test ! -e "_site/$p" || { echo "::error::$p would be published"; exit 1; }; done
+
+      - name: Build notes from notes.json
+        run: |
+          node .github/scripts/build_notes.mjs _site
+          test ! -e _site/notes.json || { echo "::error::notes.json (with drafts) would be published"; exit 1; }
 
       - name: Prerender home page
         run: |
