@@ -39,7 +39,7 @@ details p{margin:12px 0 0}
 .cta{display:inline-block;margin-top:10px;padding:14px 24px;border:1px solid var(--ink);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:500}
 .cta:hover{background:var(--ink);color:var(--paper)}
 footer{padding:36px 0 60px;font:12px var(--f-m);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
-footer a{color:var(--muted);margin-right:16px}
+footer a{color:var(--muted);margin-right:16px;display:inline-block}
 .post{max-width:720px}
 .post h2{font-size:clamp(26px,3.4vw,38px);margin:44px 0 16px}
 .post p,.post li{font-size:18px}

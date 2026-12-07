@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!--SEO:START-->
 <title>Ana Vilhete — Solicitor and Founder of Alium Consultancy</title>
@@ -328,6 +329,10 @@ section{scroll-margin-top:72px}
 .ledger div{padding:18px 14px 18px 0;border-bottom:1px solid var(--line)}
 .ledger dt{font-family:var(--f-display);font-size:clamp(34px,4vw,50px);line-height:1;font-variant-numeric:lining-nums tabular-nums}
 .ledger dd{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.4}
+/* four columns on desktop: size the figures to the row, so a long value such as "£10.4M" never runs into the next one */
+.ledger{container-type:inline-size}
+.ledger dt{font-size:min(clamp(34px,4vw,50px),12cqi)}
+@media(min-width:900px){.ledger dt{font-size:min(clamp(34px,4vw,50px),6.2cqi)}}
 @media(min-width:900px){.intro{grid-template-columns:5fr 6fr;gap:80px}.intro figure{margin-top:-140px}.ledger{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(min-width:900px){.intro.reversed figure{order:0}}
 
@@ -354,6 +359,8 @@ section{scroll-margin-top:72px}
 .case p{max-width:46ch;opacity:.9}
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;border-top:1px solid rgba(243,238,231,.25);padding-top:20px}
 .figs b{display:block;font-family:var(--f-display);font-weight:400;font-size:clamp(30px,4vw,52px);line-height:1;font-variant-numeric:lining-nums}
+.figs{container-type:inline-size}
+.figs b{font-size:min(clamp(30px,4vw,52px),8.6cqi)} /* fits "£10.4M" in a third of the row on phones */
 .figs span{font-size:13px;opacity:.75;line-height:1.35;display:block;margin-top:8px}
 .tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
 .tags li{border:1px solid var(--line);padding:7px 14px;border-radius:999px;font-size:14px}
@@ -1010,6 +1017,9 @@ const stripQ = s => String(s ?? "").trim().replace(/^[“"']+|[”"']+$/g, "");
 const paras = s => String(s ?? "").split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map(p => `<p>${rich(p)}</p>`).join("");
 const vis = a => (Array.isArray(a) ? a : []).filter(x => x && !x.hidden);
 const get = (o, p) => p.split(".").reduce((a, k) => (a == null ? a : a[k]), o);
+/* links from the editor: keep web, email and on-site addresses only (drops "javascript:" and similar) */
+const safeUrl = u => { const s = String(u ?? "").trim(); return /^(https?:\/\/|mailto:|\/(?!\/)|#)/i.test(s) ? s : ""; };
+const safeUrls = o => { if (Array.isArray(o)) o.forEach(safeUrls); else if (o && typeof o === "object") for (const k in o) { if (k === "url" && typeof o[k] === "string") o[k] = safeUrl(o[k]); else safeUrls(o[k]); } return o; };
 
 const Q = new URLSearchParams(location.search);
 const IN_FRAME = Q.get("preview") === "frame";
@@ -1033,7 +1043,7 @@ const imgTag = (id, extra = "") => {
 
 /* ---------------- render: safe to call again with new content ---------------- */
 function render(c) {
-  C = c;
+  C = c = safeUrls(c);
   const S = c.site || {};
 
   document.querySelectorAll("[data-k]").forEach(el => { el.innerHTML = rich(get(c, el.dataset.k)); });

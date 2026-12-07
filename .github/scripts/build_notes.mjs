@@ -82,6 +82,7 @@ function page(p) {
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${e((p.seo_title || "").trim() || p.title + " | Ana Vilhete")}</title>
 <meta name="description" content="${e((p.seo_description || "").trim() || p.description)}">
@@ -138,6 +139,7 @@ function index() {
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Notes by Ana Vilhete: Law, Recruitment and Leadership</title>
 <meta name="description" content="Straight answers from Ana Vilhete, solicitor and founder of Alium Consultancy, on AI at work, hiring diverse talent and building a business.">
