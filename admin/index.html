@@ -269,6 +269,31 @@ dialog.picker{width:min(860px,calc(100vw - 32px))}
 .spin{width:22px;height:22px;border:2px solid var(--line-2);border-top-color:var(--accent);border-radius:50%;animation:sp 0.8s linear infinite;display:inline-block;vertical-align:middle}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* articles */
+.art-list .card-t .dt{font-family:var(--f-mono);font-size:11.5px;color:var(--faint);flex:none;margin-left:auto}
+.tag.on{background:var(--accent-soft);color:var(--accent)}
+.art-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.art-top .linkish{font-size:13px}
+.in.art-title{font:400 24px/1.25 var(--f-display);min-height:52px}
+.in.art-body{min-height:320px;font-size:15.5px;line-height:1.6}
+.slug-row{display:flex;align-items:center;gap:6px}
+.slug-row span{color:var(--muted);font-size:14px;white-space:nowrap}
+.fmt{font-size:13px;color:var(--muted)}
+.fmt summary{cursor:pointer;color:var(--accent);font-weight:500}
+.fmt ul{margin:6px 0;padding-left:18px}.fmt p{margin:6px 0}
+.fmt code{font-family:var(--f-mono);font-size:12px;background:var(--sunk);padding:1px 5px;border-radius:4px;color:var(--ink)}
+.qa{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--card)}
+.art-pv{border:1px solid var(--line);border-radius:var(--r);background:var(--card);padding:24px 28px;font-size:16px;line-height:1.65;box-shadow:var(--shadow)}
+.art-pv h1{font:400 34px/1.1 var(--f-display);margin:10px 0 12px}
+.art-pv h2{font:400 24px/1.2 var(--f-display);margin:26px 0 10px}
+.art-pv h3{font:600 17px/1.3 var(--f-ui);margin:20px 0 8px}
+.art-pv .meta{font:12px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.art-pv blockquote{margin:20px 0;padding-left:16px;border-left:2px solid var(--accent);font:400 20px/1.4 var(--f-display)}
+.art-pv .note{font-size:13px;color:var(--muted)}
+.art-pv a{color:var(--accent)}
+.art-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);z-index:2}
+.art-acts .sp{flex:1}
+.art-state{font-size:13px}
 </style>
 </head>
 <body>
@@ -278,6 +303,7 @@ dialog.picker{width:min(860px,calc(100vw - 32px))}
 <dialog class="dlg" id="dlg"><div class="dlg-in" id="dlgIn"></div></dialog>
 <dialog class="dlg picker" id="picker"><div class="dlg-in" id="pickIn"></div></dialog>
 <input type="file" id="fileIn" accept="image/*" hidden>
+<script src="../assets/notes-md.js"></script>
 
 <script>
 /* =====================================================================
@@ -650,7 +676,7 @@ const SECTIONS = [
     { k: "story.nowTitle", t: "text", label: "Last card title" },
     { k: "story.now", t: "lines", label: "What you’re doing now", help: "One per line. Leave empty to hide the last card." }
   ] },
-  { id: "notes", title: "Notes & articles", anchor: "notes", intro: "Articles, interviews and essays. Cards with a link open that page.", fields: [
+  { id: "notes", title: "Notes & articles", anchor: "notes", intro: "The article cards on the home page. Cards with a link open that page. To write a new article, use Articles in the Library, then add a card here linking to /notes/its-address/.", fields: [
     { k: "notes.show", t: "show" },
     { k: "notes.label", t: "text", label: "Small label" },
     { k: "notes.heading", t: "rich", label: "Heading", help: ITALIC },
@@ -686,6 +712,7 @@ const SECTIONS = [
   ] }
 ];
 const SPECIAL = [
+  { id: "articles", title: "Articles" },
   { id: "photos", roots: ["photos"], title: "Photo library" },
   { id: "history", title: "History" }
 ];
@@ -1102,6 +1129,7 @@ function drawMain() {
     sec.fields.forEach(f => m.append(fieldEl(f, [])));
   } else if (S.section === "photos") drawPhotos(m);
   else if (S.section === "history") drawHistory(m);
+  else if (S.section === "articles") drawArticles(m);
   $("#main").scrollTop = keep;
 }
 
@@ -1162,6 +1190,242 @@ async function drawHistory(m) {
         } catch (er) { toast(explain(er), true); e.target.disabled = false; }
       } }, "Open this version"))));
   } catch (e) { list.innerHTML = ""; list.append(h("div", { class: "err-box" }, explain(e))); }
+}
+
+/* ---------------- articles (notes.json; pages are built on deploy) ----------------
+   Articles live in notes.json in the repository. Saving here commits that file only; the
+   "Deploy site" workflow builds /notes/ pages from it. Drafts are never built, and
+   notes.json itself is not published. Text format: see assets/notes-md.js. */
+const NOTES_PATH = "notes.json";
+const A = { file: null, sha: null, loading: false, err: "", edit: null, orig: null, origSlug: null, preview: false, slugAuto: false, busy: false };
+const WIP_KEY = () => `av-article-wip:${S.owner}/${S.repo}`;
+const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const textToB64 = t => bytesToB64(new TextEncoder().encode(t));
+const MD = () => window.notesMd || { toHtml: t => "<p>" + esc(t) + "</p>", slugify: t => String(t).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), words: t => String(t).split(/\s+/).filter(Boolean).length };
+const longDate = iso => { const [y, m, d] = String(iso || "").split("-").map(Number); return y ? new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }) : ""; };
+const blankPost = () => ({ status: "draft", slug: "", title: "", short: "", description: "", seo_title: "", seo_description: "", date: todayISO(), updated: "", image: "/images/lean.webp", keywords: [], faq: [{ q: "", a: "" }], body: "" });
+const artDirty = () => A.edit && !same(A.edit, A.orig);
+
+async function loadNotes() {
+  A.loading = true; A.err = "";
+  try {
+    const f = await gh(`contents/${NOTES_PATH}?ref=${encodeURIComponent(S.branch)}`);
+    A.sha = f.sha; const data = JSON.parse(b64ToText(f.content));
+    A.file = Array.isArray(data) ? { posts: data } : Object.assign({ posts: [] }, data);
+  } catch (e) {
+    if (e.status === 404) { A.sha = null; A.file = { posts: [] }; } else A.err = explain(e);
+  }
+  A.loading = false;
+}
+function wipSave() { if (A.edit) store.set(WIP_KEY(), { edit: A.edit, orig: A.orig, origSlug: A.origSlug, at: Date.now() }); }
+function wipClear() { store.del(WIP_KEY()); }
+function artProblems(p, publishing) {
+  const out = [];
+  if (!p.title.trim()) out.push("Add a title.");
+  if (publishing) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(p.slug)) out.push("The web address can only use small letters, numbers and hyphens.");
+    if (p.description.trim().length < 50) out.push(p.description.trim() ? "Make the summary a little longer (at least 50 characters)." : "Add a summary.");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(p.date)) out.push("Choose a date.");
+    if (MD().words(p.body) < 80) out.push("The article text looks too short (under 80 words).");
+  }
+  if (p.slug && A.file.posts.some(x => x.slug === p.slug && x.slug !== A.origSlug)) out.push("Another article already uses this web address.");
+  return out;
+}
+async function commitArticle(nextStatus, message, remove) {
+  if (A.busy) return false;
+  const p = clone(A.edit);
+  p.status = nextStatus;
+  p.title = p.title.trim(); p.slug = p.slug || MD().slugify(p.title);
+  p.faq = (p.faq || []).filter(f => f.q.trim() || f.a.trim());
+  if (!remove && A.orig && A.orig.status === "published" && nextStatus === "published" && !same(Object.assign({}, p, { updated: "" }), Object.assign({}, A.orig, { updated: "" }))) p.updated = todayISO();
+  A.busy = true; drawMain();
+  try {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await loadNotes(); if (A.err) throw new Error(A.err);
+      const posts = A.file.posts, i = A.origSlug ? posts.findIndex(x => x.slug === A.origSlug) : -1;
+      if (remove) { if (i >= 0) posts.splice(i, 1); }
+      else if (i >= 0) posts[i] = p; else posts.unshift(p);
+      const body = { message, content: textToB64(JSON.stringify(A.file, null, 2) + "\n"), branch: S.branch };
+      if (A.sha) body.sha = A.sha;
+      try { const r = await gh(`contents/${NOTES_PATH}`, { method: "PUT", body }); A.sha = r.content.sha; break; }
+      catch (e) { if ((e.status === 409 || e.status === 422) && attempt === 0) continue; throw e; }
+    }
+    if (remove) { A.edit = A.orig = A.origSlug = null; wipClear(); }
+    else { A.edit = clone(p); A.orig = clone(p); A.origSlug = p.slug; A.slugAuto = false; wipClear(); }
+    return true;
+  } catch (e) { toast(explain(e), true); return false; }
+  finally { A.busy = false; drawMain(); }
+}
+function openArticle(p) {
+  A.orig = p ? clone(p) : blankPost(); A.edit = clone(A.orig); A.origSlug = p ? p.slug : null;
+  if (!Array.isArray(A.edit.faq)) A.edit.faq = [];
+  A.slugAuto = !p; A.preview = false; drawMain(); $("#main").scrollTop = 0;
+}
+async function closeArticle() {
+  if (artDirty() && !(await ask({ title: "Leave this article?", text: "Your changes haven’t been saved. They stay on this device and you can continue later.", ok: "Leave" }))) return;
+  if (!artDirty()) wipClear();
+  A.edit = A.orig = A.origSlug = null; drawMain();
+}
+
+function drawArticles(m) {
+  m.append(h("div", { class: "sec-h" }, h("span", { class: "mono" }, "Library"), h("h1", {}, "Articles"),
+    h("p", {}, "Write articles for anavilhete.com/notes. Save as a draft while you work: drafts are never shown on the website. Publish when Ana has approved the article. It goes live about two minutes later.")));
+  if (S.mode !== "live") { m.append(h("div", { class: "banner" }, h("p", {}, "Articles are available when you’re signed in."))); return; }
+  if (!A.file && !A.err) {
+    m.append(h("div", { class: "muted" }, h("span", { class: "spin" }), "  Loading articles…"));
+    if (!A.loading) loadNotes().then(() => { if (S.section === "articles") drawMain(); });
+    return;
+  }
+  if (A.err && !A.file) {
+    m.append(h("div", { class: "err-box" }, A.err), h("button", { class: "b", style: "justify-self:start", onclick: () => { A.err = ""; drawMain(); } }, "Try again"));
+    return;
+  }
+  if (A.edit) return drawArticleForm(m);
+
+  const wip = store.get(WIP_KEY());
+  if (wip && wip.edit) m.append(h("div", { class: "banner" },
+    h("p", {}, `You have unsaved changes to “${wip.edit.title || "an untitled article"}” from ${fmtDate(wip.at)}.`),
+    h("div", { class: "bacts" },
+      h("button", { class: "b b--sm", onclick: () => { A.orig = wip.orig; A.edit = wip.edit; A.origSlug = wip.origSlug; A.slugAuto = !wip.origSlug && wip.edit.slug === MD().slugify(wip.edit.title); drawMain(); } }, "Continue editing"),
+      h("button", { class: "b b--sm b--ghost", onclick: () => { wipClear(); drawMain(); } }, "Discard them"))));
+
+  m.append(h("button", { class: "b b--primary add", onclick: () => openArticle(null) }, "+ New article"));
+  const posts = A.file.posts.slice().sort((a, b) => (a.status !== b.status ? (a.status === "draft" ? -1 : 1) : a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  if (!posts.length) { m.append(h("p", { class: "muted" }, "No articles yet.")); return; }
+  const list = h("div", { class: "list art-list" });
+  posts.forEach(p => {
+    const live = p.status === "published";
+    list.append(h("div", { class: "card" }, h("div", { class: "card-h" },
+      h("button", { class: "card-t", onclick: () => openArticle(p) },
+        h("span", { class: "tag" + (live ? " on" : "") }, live ? "On the website" : "Draft"),
+        h("span", { class: "tt" }, p.title || "Untitled"),
+        h("span", { class: "dt" }, longDate(p.date))),
+      live ? h("a", { class: "b b--sm b--ghost", href: `https://anavilhete.com/notes/${p.slug}/`, target: "_blank", rel: "noopener", title: "Open on the website" }, "View ↗") : null)));
+  });
+  m.append(list);
+}
+
+function drawArticleForm(m) {
+  const p = A.edit, live = A.orig.status === "published", isNew = !A.origSlug;
+  const touch = redraw => { wipSave(); updateBar(); if (redraw) drawMain(); };
+  const field = (label, input, hint, extra) => h("div", { class: "f" }, h("label", { for: input.id }, label), input, extra || null, hint ? h("p", { class: "hint" }, hint) : null);
+  const counter = (el, max) => { const c = h("div", { class: "count" }); const upd = () => { const n = el.value.length; c.textContent = `${n} / ${max}`; c.style.color = n > max ? "var(--err)" : ""; }; el.addEventListener("input", upd); upd(); return c; };
+  let n = 0; const id = () => "art" + (++n);
+
+  m.append(h("div", { class: "row art-top" },
+    h("button", { class: "b b--sm b--ghost", onclick: closeArticle }, "← All articles"),
+    h("span", { class: "tag" + (live ? " on" : "") }, live ? "On the website" : isNew ? "New draft" : "Draft"),
+    live ? h("a", { class: "linkish", href: `https://anavilhete.com/notes/${A.origSlug}/`, target: "_blank", rel: "noopener" }, `anavilhete.com/notes/${A.origSlug}/ ↗`) : null));
+
+  const title = h("input", { class: "in art-title", id: id(), value: p.title, placeholder: "The question the article answers, e.g. When is the right time to start a business?" });
+  const slugIn = h("input", { class: "in", id: id(), value: p.slug, disabled: live, placeholder: "when-to-start-a-business" });
+  title.addEventListener("input", () => { p.title = title.value; if (A.slugAuto && !live && !A.origSlug) { p.slug = MD().slugify(p.title); slugIn.value = p.slug; } touch(); });
+  slugIn.addEventListener("input", () => { A.slugAuto = false; p.slug = slugIn.value.toLowerCase().replace(/[^a-z0-9-]/g, "-"); touch(); });
+  m.append(field("Title", title, "Write it as the question people search for. Shown as the heading."));
+
+  const desc = h("textarea", { class: "in", id: id(), rows: 2, placeholder: "One or two sentences: what the reader will learn." }); desc.value = p.description;
+  desc.addEventListener("input", () => { p.description = desc.value; touch(); });
+  m.append(field("Summary", desc, "Shown on the Notes page and in Google results. Up to 160 characters.", counter(desc, 160)));
+
+  const body = h("textarea", { class: "in art-body", id: id(), rows: 18, placeholder: "**Short answer first.** Then the detail…\n\n## A section heading\n\nA paragraph." }); body.value = p.body;
+  const wc = h("div", { class: "count" });
+  const updWc = () => { wc.textContent = `${MD().words(body.value)} words`; };
+  body.addEventListener("input", () => { p.body = body.value; autoGrow(body); updWc(); touch(); });
+  updWc(); requestAnimationFrame(() => autoGrow(body));
+  m.append(h("div", { class: "f" }, h("label", { for: body.id }, "Article text"), body, wc,
+    h("details", { class: "fmt" }, h("summary", {}, "How to format the text"),
+      h("div", { html:
+        "<p>Leave an empty line between paragraphs.</p><ul>" +
+        "<li><code>## Heading</code> a section heading (use 2–4)</li>" +
+        "<li><code>- item</code> a bullet list, one item per line; <code>1. item</code> a numbered list</li>" +
+        "<li><code>&gt; text</code> a pull quote (only real quotes)</li>" +
+        "<li><code>! text</code> small print, such as a helpline</li>" +
+        "<li><code>**bold**</code>, <code>*italic*</code>, <code>[link text](https://…)</code></li></ul>" +
+        "<p>Start with the short answer in bold. Use only facts Ana has confirmed and things she has said publicly.</p>" }))));
+
+  const faqWrap = h("div", { class: "list" });
+  (p.faq || []).forEach((f, i) => {
+    const q = h("input", { class: "in", value: f.q, placeholder: "Question", "aria-label": `Question ${i + 1}` });
+    const a = h("textarea", { class: "in", rows: 2, placeholder: "Short answer (1–2 sentences)", "aria-label": `Answer ${i + 1}` }); a.value = f.a;
+    q.addEventListener("input", () => { f.q = q.value; touch(); });
+    a.addEventListener("input", () => { f.a = a.value; touch(); });
+    faqWrap.append(h("div", { class: "qa" }, q, a, h("button", { class: "b b--sm b--ghost", style: "justify-self:end", onclick: () => { p.faq.splice(i, 1); touch(true); } }, "Remove")));
+  });
+  if ((p.faq || []).length < 5) faqWrap.append(h("button", { class: "b b--sm add", onclick: () => { p.faq.push({ q: "", a: "" }); touch(true); } }, "+ Add a question"));
+  m.append(h("fieldset", { class: "grp" }, h("legend", {}, "Quick answers"),
+    h("p", { class: "hint", style: "margin:0" }, "2–3 short questions and answers shown at the end. They help Google and AI assistants quote Ana correctly."), faqWrap));
+
+  const more = h("fieldset", { class: "grp" }, h("legend", {}, "Details"));
+  const slugRow = h("div", { class: "slug-row" }, h("span", {}, "anavilhete.com/notes/"), slugIn, h("span", {}, "/"));
+  more.append(h("div", { class: "f" }, h("label", { for: slugIn.id }, "Web address"), slugRow,
+    h("p", { class: "hint" }, live ? "Fixed once an article is on the website, so links to it keep working." : "Made from the title. Small letters, numbers and hyphens only.")));
+  const short = h("input", { class: "in", id: id(), value: p.short, placeholder: "e.g. Start now" });
+  short.addEventListener("input", () => { p.short = short.value; touch(); });
+  more.append(field("Short label", short, "A few words for the Notes list and the page path. Leave empty to use the title."));
+  const date = h("input", { class: "in", id: id(), type: "date", value: p.date });
+  date.addEventListener("input", () => { p.date = date.value; touch(); });
+  more.append(field("Date", date, "The publication date shown on the article."));
+  const photos = (S.draft.photos || []).filter(x => x.src);
+  const img = h("select", { class: "in", id: id() }, photos.map(x => { const o = h("option", { value: "/" + x.src }, x.name || x.id); if ("/" + x.src === p.image) o.selected = true; return o; }));
+  if (!photos.some(x => "/" + x.src === p.image)) img.prepend(h("option", { value: p.image, selected: true }, p.image));
+  img.addEventListener("change", () => { p.image = img.value; touch(); });
+  more.append(field("Sharing photo", img, "Shown when the article is shared on LinkedIn, WhatsApp and other apps."));
+  const kw = h("input", { class: "in", id: id(), value: (p.keywords || []).join(", "), placeholder: "starting a business, entrepreneurship, Ana Vilhete" });
+  kw.addEventListener("input", () => { p.keywords = kw.value.split(",").map(s => s.trim()).filter(Boolean); touch(); });
+  more.append(field("Keywords", kw, "Optional. Separate with commas."));
+  const st = h("input", { class: "in", id: id(), value: p.seo_title, placeholder: "Leave empty to use the title" });
+  st.addEventListener("input", () => { p.seo_title = st.value; touch(); });
+  more.append(field("Google title (optional)", st, "Up to 60 characters.", counter(st, 60)));
+  const sd = h("textarea", { class: "in", id: id(), rows: 2, placeholder: "Leave empty to use the summary" }); sd.value = p.seo_description;
+  sd.addEventListener("input", () => { p.seo_description = sd.value; touch(); });
+  more.append(field("Google description (optional)", sd, "Up to 160 characters.", counter(sd, 160)));
+  m.append(more);
+
+  const pvBtn = h("button", { class: "b b--sm add", onclick: () => { A.preview = !A.preview; drawMain(); } }, A.preview ? "Hide preview" : "Preview the article");
+  m.append(pvBtn);
+  if (A.preview) {
+    const faq = (p.faq || []).filter(f => f.q.trim() && f.a.trim());
+    m.append(h("article", { class: "art-pv", html:
+      `<span class="mono">anavilhete.com/notes/${esc(p.slug || "…")}/</span><h1>${esc(p.title || "Untitled")}</h1>` +
+      `<p class="meta">By Ana Vilhete · ${esc(longDate(p.date))}</p>${MD().toHtml(p.body)}` +
+      (faq.length ? `<h2>Quick answers</h2>${faq.map(f => `<p><b>${esc(f.q)}</b><br>${esc(f.a)}</p>`).join("")}` : "") }));
+  }
+
+  const msg = h("div", { class: "warn-list", hidden: true });
+  const bar = h("div", { class: "art-acts" });
+  m.append(msg, bar);
+  function showProblems(list) { msg.hidden = !list.length; msg.innerHTML = ""; if (list.length) msg.append(h("b", {}, "Before saving:"), h("ul", {}, list.map(x => h("li", {}, x)))); }
+  async function act(kind) {
+    const publishing = kind === "publish" || (kind === "save" && live);
+    const probs = kind === "delete" ? [] : artProblems(Object.assign({}, p, { slug: p.slug || MD().slugify(p.title) }), publishing);
+    showProblems(probs); if (probs.length) { msg.scrollIntoView({ block: "nearest" }); return; }
+    if (kind === "publish") {
+      if (!(await ask({ title: "Publish this article?", text: `It will appear at anavilhete.com/notes/${p.slug || MD().slugify(p.title)}/ about two minutes after you publish. Only publish articles Ana has approved.`, ok: "Publish article" }))) return;
+      if (await commitArticle("published", `Publish article: ${p.title.trim()}`)) toast("Published. The article will be on the website in about two minutes.");
+    } else if (kind === "unpublish") {
+      if (!(await ask({ title: "Take this article off the website?", text: "It goes back to your drafts, and its page is removed from the website within about two minutes. Links to it will stop working.", ok: "Move to drafts", danger: true }))) return;
+      if (await commitArticle("draft", `Move article back to drafts: ${p.title.trim()}`)) toast("Moved to drafts. The page will be removed from the website in about two minutes.");
+    } else if (kind === "delete") {
+      if (!(await ask({ title: "Delete this draft?", text: "The draft will be deleted. Earlier versions stay in the GitHub history.", ok: "Delete draft", danger: true }))) return;
+      if (await commitArticle("draft", `Delete draft article: ${p.title.trim() || "untitled"}`, true)) toast("Draft deleted.");
+    } else {
+      if (await commitArticle(live ? "published" : "draft", live ? `Update article: ${p.title.trim()}` : `Save draft article: ${p.title.trim()}`)) toast(live ? "Saved. The website updates in about two minutes." : "Draft saved. It isn’t on the website.");
+    }
+  }
+  function updateBar() {
+    bar.innerHTML = "";
+    const dirty = artDirty(), busy = A.busy;
+    const state = h("span", { class: "muted art-state" }, busy ? "Saving…" : dirty ? "Unsaved changes (kept on this device)" : isNew ? "Not saved yet" : "All changes saved");
+    if (live) bar.append(
+      h("button", { class: "b b--primary", disabled: busy || !dirty, onclick: () => act("save") }, "Save changes to the website"),
+      h("button", { class: "b", disabled: busy, onclick: () => act("unpublish") }, "Move back to drafts"));
+    else bar.append(
+      h("button", { class: "b", disabled: busy || (!dirty && !isNew), onclick: () => act("save") }, "Save draft"),
+      h("button", { class: "b b--primary", disabled: busy, onclick: () => act("publish") }, "Publish on the website"),
+      isNew ? "" : h("button", { class: "b b--danger b--ghost", disabled: busy, onclick: () => act("delete") }, "Delete draft"));
+    bar.append(h("span", { class: "sp" }), state);
+  }
+  updateBar();
 }
 
 /* ---------------- discard / publish ---------------- */
