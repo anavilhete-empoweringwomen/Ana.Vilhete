@@ -1,21 +1,6 @@
 {
   "posts": [
     {
-      "status": "draft",
-      "slug": "articles",
-      "title": "Articles",
-      "short": "",
-      "description": "",
-      "seo_title": "",
-      "seo_description": "",
-      "date": "2026-12-07",
-      "updated": "",
-      "image": "/images/lean.webp",
-      "keywords": [],
-      "faq": [],
-      "body": ""
-    },
-    {
       "status": "published",
       "slug": "should-lawyers-rely-on-ai",
       "title": "Should lawyers rely on AI? How I use it in a law firm and a recruitment business",
