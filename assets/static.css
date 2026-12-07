@@ -56,3 +56,13 @@ footer a{color:var(--muted);margin-right:16px}
 .press-table q{display:block;margin-top:6px;color:var(--muted);font-style:italic}
 .note{font-size:15px;color:var(--muted)}
 .post .meta,.post .note{font-size:13px}.post .meta{font-size:12px}
+/* privacy notice tables: stacked label/value cards on narrow screens */
+.legal{max-width:860px}
+.legal ul{padding-left:1.2em;max-width:68ch}.legal li{margin:0 0 .4em}
+.data-table{width:100%;border-collapse:collapse;margin:8px 0 24px;font-size:15px;line-height:1.5}
+.data-table th{text-align:left;font:500 11px/1.3 var(--f-m);letter-spacing:.1em;text-transform:uppercase;color:var(--rasp);padding:0 12px 10px 0;border-bottom:1px solid var(--ink);vertical-align:bottom}
+.data-table td{padding:14px 12px 14px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.data-table code{font:500 13px var(--f-m);white-space:nowrap}
+@media(max-width:700px){.data-table thead{display:none}.data-table,.data-table tbody,.data-table tr,.data-table td{display:block;width:100%}
+.data-table tr{padding:10px 0;border-bottom:1px solid var(--line)}.data-table td{border:0;padding:6px 0}
+.data-table td::before{content:attr(data-label);display:block;font:500 11px/1.3 var(--f-m);letter-spacing:.1em;text-transform:uppercase;color:var(--rasp);margin-bottom:2px}}

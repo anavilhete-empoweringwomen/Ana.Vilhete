@@ -64,7 +64,7 @@
     "padding:18px 20px;font:15px/1.5 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}" +
     ".avc[hidden]{display:none}" +
     ".avc h2{font:500 12px/1 'DM Mono',ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#9A1C51;margin:0 0 10px}" +
-    ".avc p{margin:0 0 14px;max-width:none}" +
+    ".avc p{margin:0 0 14px;max-width:none}.avc a{color:#9A1C51}" +
     ".avc .avc-row{display:flex;gap:10px;flex-wrap:wrap}" +
     ".avc button{flex:1 1 140px;min-height:44px;padding:10px 18px;border:1px solid #1C1815;border-radius:999px;cursor:pointer;" +
     "font:600 14px/1 'Hanken Grotesk','Helvetica Neue',Arial,sans-serif;background:transparent;color:#1C1815}" +
@@ -84,7 +84,7 @@
     banner.innerHTML =
       "<h2>Cookies</h2>" +
       "<p>May we use Google Analytics cookies to see how people find and use this site? " +
-      "Nothing is set unless you accept, and you can change your mind any time with “Cookie settings” at the bottom of the page.</p>" +
+      "Nothing is set unless you accept, and you can change your mind any time with “Cookie settings” at the bottom of the page. <a href=\"/privacy/\">Privacy notice</a></p>" +
       "<div class=\"avc-row\"><button type=\"button\" class=\"avc-no\">Reject</button>" +
       "<button type=\"button\" class=\"avc-yes\">Accept</button></div>";
     banner.querySelector(".avc-yes").addEventListener("click", function () { saveChoice("granted"); grant(); hide(); });
