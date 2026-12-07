@@ -1,6 +1,20 @@
 {
-  "_about": "Articles for anavilhete.com/notes. Edit in /admin/ (Articles). Only posts with status \"published\" are built into the website; this file itself is not published.",
   "posts": [
+    {
+      "status": "draft",
+      "slug": "articles",
+      "title": "Articles",
+      "short": "",
+      "description": "",
+      "seo_title": "",
+      "seo_description": "",
+      "date": "2026-12-07",
+      "updated": "",
+      "image": "/images/lean.webp",
+      "keywords": [],
+      "faq": [],
+      "body": ""
+    },
     {
       "status": "published",
       "slug": "should-lawyers-rely-on-ai",
@@ -129,5 +143,6 @@
       ],
       "body": "**Change the shortlist before you change anything else.** Most hiring bias doesn't happen at the interview. It happens earlier, when someone decides whose CV is worth reading. If the shortlist looks the same every time, the hires will too.\n\nI've run [Alium Consultancy](https://www.aliumc.com/) since 2019, recruiting for technology, data and healthcare roles. These are the things that make the biggest difference.\n\n## 1. Agree the shortlist rule up front\n\nBefore the search starts, agree with the hiring manager that the shortlist will include people from different backgrounds. It's much harder to argue for it at the end, when everyone is tired and wants to pick the familiar option.\n\n## 2. Look past the usual signals\n\nThe same few universities, employers and job titles don't predict who will do the job well. Strong candidates often come through routes a keyword search would filter out. Look at what someone has actually done.\n\n## 3. Write the criteria down, and use them\n\nDecide what good looks like before you meet anyone. Then score every candidate against the same criteria. \"Not quite the right fit\" often means \"not like us\". Ask the person saying it to point to the criterion they mean.\n\n## 4. Be open to international talent\n\nMany UK employers still treat overseas candidates as too complicated. Sometimes there's real work involved, especially with visas, but it's often less than people assume. I'm a solicitor as well as a recruiter, and a good hire can be lost simply because nobody asked the right question early enough.\n\n## 5. Make the process humane\n\nTell people what to expect, give feedback, and move quickly. Candidates who have been overlooked before can tell when they're being considered properly.\n\n> Diverse teams don't happen by accident. Someone has to decide they matter, before the first CV is read.\n\nIf you're hiring for technology, data or healthcare roles and want a different kind of shortlist, [get in touch](mailto:enquiries@anavilhete.com?subject=Hiring%20with%20Alium)."
     }
-  ]
+  ],
+  "_about": "Articles for anavilhete.com/notes. Edit in /admin/ (Articles). Only posts with status \"published\" are built into the website; this file itself is not published."
 }
