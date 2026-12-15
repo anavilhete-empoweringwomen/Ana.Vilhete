@@ -66,7 +66,11 @@ const enc = encodeURIComponent;
 // "Lede" = the first paragraph (the short answer). Headings get ids so the contents list can link to them.
 function bodyHtml(p) {
   const toc = [], used = new Set();
-  let html = md.toHtml(p.body).replace(/<h2>([\s\S]*?)<\/h2>/g, (m, inner) => {
+  // A link to a note that isn't published (yet) becomes plain text, so the site never links to a 404.
+  // It turns into a link automatically once that note is published.
+  const live = new Set(posts.map(o => o.slug));
+  let html = md.toHtml(p.body).replace(/<a href="\/notes\/([a-z0-9-]+)\/[^"]*"[^>]*>([\s\S]*?)<\/a>/g, (m, slug, text) => live.has(slug) ? m : text);
+  html = html.replace(/<h2>([\s\S]*?)<\/h2>/g, (m, inner) => {
     let id = md.slugify(inner.replace(/<[^>]+>/g, "")) || "section", n = 2;
     while (used.has(id)) id = id.replace(/-\d+$/, "") + "-" + n++;
     used.add(id); toc.push({ id, text: inner.replace(/<[^>]+>/g, "") });
