@@ -249,7 +249,7 @@ ${ld}
 <div class="wrap">
   <header class="top">
     <a href="/">Ana Vilhete</a>
-    <nav aria-label="Main"><a href="/about/">About</a> &nbsp; <a href="/notes/">Notes</a> &nbsp; <a href="/press/">Press</a> &nbsp; <a href="/speaking/">Speaking</a> &nbsp; <a href="/#contact">Contact</a></nav>
+    <nav aria-label="Main"><a href="/about/">About</a> &nbsp; <a href="/notes/">Notes</a> &nbsp; <a href="/press/">Press</a> &nbsp; <a href="/speaking/">Speaking</a> &nbsp; <a href="/work-with-ana/">Work with Ana</a></nav>
   </header>
   <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/notes/">Notes</a> / ${e(p.short)}</nav>
   <main id="main">
@@ -267,7 +267,7 @@ ${html}
     </article>${more}
   </main>
   <footer>
-    <p><a href="https://www.linkedin.com/in/ana-vilhete-emba-us-uk-921748103/" rel="me noopener">LinkedIn</a><a href="https://www.instagram.com/anavilhete/" rel="me noopener">Instagram</a><a href="https://x.com/AnaVilhete" rel="me noopener">X</a></p>
+    <p><a href="/work-with-ana/">Work with Ana</a><a href="https://www.linkedin.com/in/ana-vilhete-emba-us-uk-921748103/" rel="me noopener">LinkedIn</a><a href="https://www.instagram.com/anavilhete/" rel="me noopener">Instagram</a><a href="https://x.com/AnaVilhete" rel="me noopener">X</a></p>
     <p>© ${new Date().getFullYear()} Ana Vilhete. All rights reserved. · <a href="#" data-cookie-settings>Cookie settings</a> · <a href="/privacy/">Privacy</a></p>
   </footer>
 </div>
@@ -318,7 +318,7 @@ ${ld}
 <div class="wrap">
   <header class="top">
     <a href="/">Ana Vilhete</a>
-    <nav aria-label="Main"><a href="/about/">About</a> &nbsp; <a href="/press/">Press</a> &nbsp; <a href="/speaking/">Speaking</a> &nbsp; <a href="/#contact">Contact</a></nav>
+    <nav aria-label="Main"><a href="/about/">About</a> &nbsp; <a href="/press/">Press</a> &nbsp; <a href="/speaking/">Speaking</a> &nbsp; <a href="/work-with-ana/">Work with Ana</a></nav>
   </header>
   <nav class="crumb" aria-label="Breadcrumb"><a href="/">Home</a> / Notes</nav>
   <main id="main">
