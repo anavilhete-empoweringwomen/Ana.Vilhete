@@ -87,6 +87,46 @@ function related(p) {
     .sort((a, b) => b.s - a.s || (a.o.date < b.o.date ? 1 : a.o.date > b.o.date ? -1 : 0))
     .slice(0, 3).map(x => x.o);
 }
+// Call to action at the end of each article, matched to its topic (conversion strategy 2027).
+// A post can choose one with "cta": "alium" | "themis" | "mentoring" | "speaking"; otherwise the title and
+// keywords decide. Outbound links carry UTM tags so Themis and Alium can see which article sent the visitor.
+// NEWSLETTER: replace with the newsletter's own LinkedIn address once known (it is the profile for now).
+const NEWSLETTER = "https://www.linkedin.com/in/ana-vilhete-emba-us-uk-921748103/";
+const CTAS = {
+  alium: { label: "Hiring?", head: "Hiring in tech, data or healthcare?",
+    text: "Alium Consultancy, the staffing business Ana founded in 2019, finds specialist talent for employers in the UK, Europe and the US.",
+    link: "Talk to Alium", href: "https://www.aliumc.com/", out: true },
+  themis: { label: "Legal advice", head: "Need advice from a solicitor?",
+    text: "Themis Crown Advocates, the London law firm Ana co-founded, advises on immigration, employment, commercial and charity law.",
+    link: "Contact Themis Crown", href: "https://themiscrown.com/", out: true },
+  mentoring: { label: "Mentoring and talks", head: "Want Ana to speak to your students or mentees?",
+    text: "Ana mentors students at the University of Birmingham and talks at universities about non-traditional routes into law and business.",
+    link: "Ask about mentoring", href: "mailto:enquiries@anavilhete.com?subject=Mentoring%20or%20talk%20enquiry" },
+  speaking: { label: "Speaking", head: "Book Ana to speak",
+    text: "Ana speaks on entrepreneurship, resilience, Black women in business, building a company as a migrant and leadership.",
+    link: "Speaking topics and booking", href: "/speaking/" },
+};
+function ctaOf(p) {
+  if (CTAS[p.cta]) return p.cta;
+  const all = p.title + " " + p.keywords.join(" ");
+  if (/dyslexi|student|career|mentor|giv(e|ing) back|volunteer/i.test(all)) return "mentoring";
+  if (/lawyer|legal|law firm|contract|immigration/i.test(p.title)) return "themis";
+  if (/hir(e|ing)|recruit|talent|staffing|clients/i.test(p.title)) return "alium";
+  return "speaking";
+}
+function ctaHtml(p) {
+  const key = ctaOf(p), c = CTAS[key];
+  const href = c.out ? `${c.href}?utm_source=anavilhete.com&amp;utm_medium=referral&amp;utm_campaign=notes-cta&amp;utm_content=${p.slug}` : c.href;
+  return `
+      <aside class="post-cta" aria-labelledby="cta-h" data-cta="${key}">
+        <span class="label">${c.label}</span>
+        <p id="cta-h" class="post-cta-head">${c.head}</p>
+        <p>${c.text}</p>
+        <p><a class="cta" href="${href}"${c.out ? ' rel="noopener"' : ""} data-cta-link="${key}">${c.link}&nbsp;→</a></p>
+        <p class="post-cta-news">Not ready to get in touch? <a href="${NEWSLETTER}" rel="me noopener" data-cta-link="newsletter">Follow Ana on LinkedIn</a> for her newsletter, <i>Empower Personal Growth</i>.</p>
+      </aside>`;
+}
+
 // Newest first; posts with the same date keep their order in notes.json.
 posts.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
@@ -154,7 +194,7 @@ function page(p) {
           <span class="label">About the author</span>
           <p id="author-h" class="author-name"><a href="/about/" rel="author">Ana Vilhete</a></p>
           <p>Solicitor in England and Wales (<a href="https://www.sra.org.uk/consumers/register/person/?sraNumber=7025707" rel="noopener">SRA 7025707</a>), founder and CEO of Alium Consultancy, a tech, data and health staffing business, and co-founder of the law firm Themis Crown Advocates. Born in Luanda, Angola, and based in London, she is an Entrepreneur in Residence at the University of Portsmouth and mentors students at the University of Birmingham.</p>
-          <p class="author-links"><a href="/about/">Full biography</a> · <a href="/speaking/">Speaking</a> · <a href="https://www.linkedin.com/in/ana-vilhete-emba-us-uk-921748103/" rel="me noopener">LinkedIn</a></p>
+          <p class="author-links"><a href="/about/">Full biography</a> · <a href="/speaking/">Speaking</a> · <a href="https://www.linkedin.com/in/ana-vilhete-emba-us-uk-921748103/" rel="me noopener">LinkedIn</a> · <a href="${NEWSLETTER}" rel="me noopener" data-cta-link="newsletter">Newsletter</a></p>
         </div>
       </aside>`;
   const more = rel.length ? `
@@ -223,7 +263,7 @@ ${ld}
       <figure class="post-hero"><img src="${p.image}" alt="${e(ph.alt)}" width="${ph.w}" height="${ph.h}" fetchpriority="high"></figure>${takeaways}${contents}
       <div class="post-body">
 ${html}
-      </div>${faqSection}${sources}${share}${author}
+      </div>${ctaHtml(p)}${faqSection}${sources}${share}${author}
     </article>${more}
   </main>
   <footer>
